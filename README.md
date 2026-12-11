@@ -1,48 +1,63 @@
 # AuthenticProfile Scraper Service
 
-Standalone **FastAPI + Scrapling** microservice that powers the AuthenticProfile **Leads Funnel v2** pipeline. Deployed independently (e.g. on Coolify / Docker) so scraping, HTML-to-Markdown cleaning, and contact extraction stay completely decoupled from the Next.js app on Vercel.
+Standalone **FastAPI + Scrapling** microservice powering the AuthenticProfile **Leads Funnel v2** pipeline. Designed to deploy independently via **Coolify / Docker** so web fetching, HTML-to-Markdown cleaning, contact extraction, and South African directory discovery stay completely decoupled from the main Next.js app on Vercel.
 
-## Endpoints
+---
 
-All endpoints except `/health` require `Authorization: Bearer <SCRAPER_API_TOKEN>` when `SCRAPER_API_TOKEN` is set.
+## Documentation Map (4-Tier Architecture)
 
-| Method & Path | Purpose |
-| :--- | :--- |
-| `GET /health` | Container & Coolify healthcheck (no auth required). |
-| `POST /fetch` | Fetches a public URL via Scrapling (respecting SSRF guard, `robots.txt`, and per-domain rate limiting) and returns clean Markdown + normalized links. |
-| `POST /extract-contacts` | Probes homepage + up to `maxPages` (`/contact`, `/about`) and extracts provenance-backed emails, South African E.164 phones, and social profiles (`mailto`, `tel`, `jsonld`, `regex`). |
-| `POST /discover` | Discovers South African business listings from Yellosa (`source: "yellosa"`). |
-| `GET /jobs/{jobId}` | Polls async background jobs started with `"asyncJob": true`. |
+| Tier | Document | Purpose |
+| :--- | :--- | :--- |
+| **Tier 1 — Governance** | [CONTRIBUTING.md](CONTRIBUTING.md) | Local setup, branching, Conventional Commits, contract parity. |
+| | [SECURITY.md](SECURITY.md) | SSRF posture, Bearer auth, vulnerability reporting SLA. |
+| | [docs/git-standards.md](docs/git-standards.md) | Zero-leak git hygiene & pre-commit verification gates. |
+| **Tier 2 — Architecture** | [docs/architecture/system-overview.md](docs/architecture/system-overview.md) | C4 system diagram, module map, Scrapling + `httpx` fallback. |
+| | [docs/architecture/api-standards.md](docs/architecture/api-standards.md) | Full HTTP/JSON contract matching Next.js Zod schemas. |
+| | [docs/architecture/security-and-auth.md](docs/architecture/security-and-auth.md) | SSRF guard, `robots.txt`, rate limiting, container hardening. |
+| **Tier 3 — ADRs** | [docs/adr/README.md](docs/adr/README.md) | Architecture Decision Records log (`0000`–`0002`). |
+| **Tier 4 — Operations** | [docs/runbooks/coolify-deployment-and-verification.md](docs/runbooks/coolify-deployment-and-verification.md) | Coolify Docker deploy, env vars, smoke tests, rollback. |
+| | [docs/runbooks/incident-response.md](docs/runbooks/incident-response.md) | Triage for 401 auth errors, 0-listing alerts, OOM, SSRF blocks. |
+| | [docs/compliance-notes.md](docs/compliance-notes.md) | POPIA stateless design, provenance, `robots.txt` compliance. |
 
-## Local Development
+---
 
-```bash
+## Quick Start (Local Development)
+
+```powershell
 python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-cp .env.example .env
+Copy-Item .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-Run tests:
-```bash
+Run the test suite:
+```powershell
 pytest -v
 ```
 
-## Deploying on Coolify (Docker)
+---
 
-1. Push this repository to its own GitHub repo (e.g. `authenticprofile-scraper-service`).
-2. In **Coolify**, create a new **Resource → Public/Private Git Repository** using **Dockerfile** (or **Docker Compose** with `docker-compose.yml`).
-3. Set environment variables in Coolify:
-   - `SCRAPER_API_TOKEN` — generate a strong random secret (e.g. `openssl rand -hex 32`).
-   - `RESPECT_ROBOTS_TXT=true`
-   - `ENABLE_JS_RENDER=false` *(set `INSTALL_BROWSER=true` build arg + `ENABLE_JS_RENDER=true` only if you need Playwright/Chromium JS rendering)*
-4. Set the healthcheck path to `/health` on port `8000` and assign a domain (e.g. `https://scraper.yourdomain.com`).
-5. In your **AuthenticProfile Next.js** project (Vercel + local `.env`), set:
-   ```env
-   SCRAPER_BASE_URL=https://scraper.yourdomain.com
-   SCRAPER_API_TOKEN=<same-secret-as-above>
-   ```
-   The Next.js `getScraperClient()` factory will automatically switch from `MockScraperClient` to `HttpScraperClient`.
+## Endpoints Summary
+
+All endpoints except `/health` require `Authorization: Bearer <SCRAPER_API_TOKEN>` when `SCRAPER_API_TOKEN` is configured.
+
+| Method & Path | Purpose |
+| :--- | :--- |
+| `GET /health` | Container & Coolify healthcheck (unauthenticated). |
+| `POST /fetch` | Fetches a public URL via Scrapling and returns cleaned Markdown + normalized links. |
+| `POST /extract-contacts` | Probes homepage + `/contact` / `/about` subpages for provenance-backed emails, ZA E.164 phones, and socials. |
+| `POST /discover` | Discovers South African business listings from Yellosa (`source: "yellosa"`). |
+| `GET /jobs/{jobId}` | Polls async jobs submitted with `"asyncJob": true`. |
+
+---
+
+## Connecting to AuthenticProfile (Vercel)
+
+Once deployed on Coolify (see [Coolify Deployment Runbook](docs/runbooks/coolify-deployment-and-verification.md)), add these two environment variables to your AuthenticProfile Next.js project:
+
+```env
+SCRAPER_BASE_URL=https://scraper.yourdomain.com
+SCRAPER_API_TOKEN=<same-secret-as-coolify>
+```
