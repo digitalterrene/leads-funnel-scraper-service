@@ -14,6 +14,7 @@ Standalone **FastAPI + Scrapling** microservice powering the AuthenticProfile **
 | **Tier 2 — Architecture** | [docs/architecture/system-overview.md](docs/architecture/system-overview.md) | C4 system diagram, module map, Scrapling + `httpx` fallback. |
 | | [docs/architecture/api-standards.md](docs/architecture/api-standards.md) | Full HTTP/JSON contract matching Next.js Zod schemas. |
 | | [docs/architecture/security-and-auth.md](docs/architecture/security-and-auth.md) | SSRF guard, `robots.txt`, rate limiting, container hardening. |
+| | [docs/architecture/capabilities-and-limits.md](docs/architecture/capabilities-and-limits.md) | Supported tasks with examples, non-goals, and scaling limits. |
 | **Tier 3 — ADRs** | [docs/adr/README.md](docs/adr/README.md) | Architecture Decision Records log (`0000`–`0002`). |
 | **Tier 4 — Operations** | [docs/runbooks/coolify-deployment-and-verification.md](docs/runbooks/coolify-deployment-and-verification.md) | Coolify Docker deploy, env vars, smoke tests, rollback. |
 | | [docs/runbooks/incident-response.md](docs/runbooks/incident-response.md) | Triage for 401 auth errors, 0-listing alerts, OOM, SSRF blocks. |
