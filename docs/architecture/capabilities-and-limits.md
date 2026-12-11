@@ -49,19 +49,33 @@ Fetches the homepage and automatically discovers and probes up to `maxPages - 1`
 
 ---
 
-### 3. South African Directory Discovery (`POST /discover`)
-Queries **Yellosa** (`source: "yellosa"`) for a niche and area/suburb and parses `.company` cards into structured `RawListing` objects.
+### 3. Universal Business & Service-Provider Directory Discovery (`POST /discover`)
+Discovers businesses from **virtually any public business or service-provider directory** using a 3-strategy universal parser (`parse_generic_directory_html`):
+1. **Schema.org JSON-LD** (`ItemList`, `LocalBusiness`, `Organization`, `Plumber`, `Service`, etc.)
+2. **Schema.org HTML Microdata** (`itemscope` + `itemtype`)
+3. **Structural repeating business card heuristics** (semantic `<article>`, `<li>`, `<tr>`, and class-hinted cards containing a title + at least one business signal such as phone, email, address, website, or social link — stripping `<nav>`/`<header>`/`<footer>` noise automatically)
 
-**Example:**
+**Example A — Any Custom Directory URL (Snupit, Brabys, chamber member lists, trade directories, etc.):**
 ```json
 {
-  "source": "yellosa",
+  "source": "directory",
+  "directoryUrl": "https://www.snupit.co.za/pretoria/plumbers",
+  "niche": "plumbers",
+  "area": "Pretoria",
+  "limit": 25
+}
+```
+
+**Example B — Automatic Multi-Directory South Africa Discovery (Yellosa + Hotfrog ZA + Cylex ZA):**
+```json
+{
+  "source": "directory",
   "niche": "plumbers",
   "area": "Centurion",
   "limit": 20
 }
 ```
-- **Safety behavior:** Honors `robots.txt` and logs a loud warning if 0 listings are extracted (indicating upstream HTML drift or IP blocking).
+- **Safety behavior:** Honors SSRF guards and `robots.txt`, and logs a loud warning if 0 listings are extracted.
 
 ---
 

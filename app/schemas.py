@@ -63,9 +63,10 @@ class RawListing(BaseModel):
 
 
 class DiscoverRequest(BaseModel):
-    source: Literal["yellosa", "directory"]
+    source: Literal["yellosa", "directory"] = "directory"
     niche: str = Field(min_length=2, max_length=120)
     area: str = Field(min_length=2, max_length=120)
+    directoryUrl: Optional[HttpUrl] = None
     limit: int = Field(default=20, ge=1, le=50)
     asyncJob: bool = False
 

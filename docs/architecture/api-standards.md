@@ -89,12 +89,13 @@ Fetches the root page and up to `maxPages - 1` contact/about subpages on the sam
 ```
 
 ### 4. `POST /discover`
-Queries a supported South African business directory (`yellosa` or `directory`). Gumtree is intentionally excluded in v1.
+Discovers businesses from **any public business/service-provider directory** (`directoryUrl`) or automatically queries South African directories (`yellosa`, `hotfrog.co.za`, `cylex.net.za`) when `directoryUrl` is omitted. Gumtree is intentionally excluded in v1.
 
 **Request:**
 ```json
 {
-  "source": "yellosa",
+  "source": "directory",
+  "directoryUrl": "https://www.snupit.co.za/pretoria/plumbers",
   "niche": "plumbers",
   "area": "Centurion",
   "limit": 20,
