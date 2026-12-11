@@ -8,12 +8,12 @@ Quick triage guide for operational issues in `authenticprofile-scraper-service`.
 - **Cause:** `SCRAPER_API_TOKEN` mismatch between Vercel (Next.js) and Coolify (Scraper Service), or trailing newline/whitespace in one of the env vars.
 - **Fix:** Verify both secrets match exactly, redeploy/restart the Coolify container, and re-run the authenticated `curl` smoke test in [coolify-deployment-and-verification.md](coolify-deployment-and-verification.md).
 
-## 2. Yellosa `/discover` Returns `0 listings`
-- **Symptom:** Logs show `Yellosa parser returned 0 listings for niche=... area=...`.
-- **Cause:** Upstream HTML card selectors changed, or `robots.txt` / rate limiting returned `403`/`429`.
+## 2. Directory `/discover` Returns `0 listings`
+- **Symptom:** Logs show `Universal directory parser returned 0 listings` or `Directory discovery returned 0 listings`.
+- **Cause:** Target directory requires JS rendering, blocks datacenter IPs (`403`/`429`), uses a CAPTCHA, or has non-standard HTML without JSON-LD/Microdata/card signals.
 - **Fix:**
-  1. Check Coolify container logs for the exact HTTP status code returned by Yellosa.
-  2. Never bypass CAPTCHAs or anti-bot gates; if markup selectors changed, update `parse_yellosa_listings_html` in `app/discover.py` with a new unit test fixture in `tests/test_discover.py`.
+  1. Check Coolify container logs for the exact HTTP status code returned by the directory.
+  2. Never bypass CAPTCHAs or anti-bot gates; if a valid public directory uses unusual markup, add a test fixture in `tests/test_discover.py` and refine `parse_generic_directory_html` in `app/discover.py`.
 
 ## 3. Container OOM / High Memory Usage
 - **Cause:** `ENABLE_JS_RENDER=true` running concurrent Chromium instances inside a `1G` container limit.

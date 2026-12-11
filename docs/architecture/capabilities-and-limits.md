@@ -101,8 +101,8 @@ For slower multi-page or JS-rendered jobs that might exceed a caller's single-re
 
 ### Pre-Launch Live Verification (Do This Right After First Coolify Deploy)
 1. **Verify `GET /health` and `401` Auth Gate** (see [Coolify Deployment Runbook](../runbooks/coolify-deployment-and-verification.md)).
-2. **Test Live Yellosa Discovery from Your Coolify IP:**
-   - Unit tests validate `parse_yellosa_listings_html` against HTML fixtures, not live traffic. Run one live `POST /discover` call from Coolify to verify your VPS IP is not blocked by Yellosa and that current HTML selectors still match.
+2. **Test Live Directory Discovery from Your Coolify IP:**
+   - Unit tests validate the universal directory parser against HTML fixtures, not live traffic. Run one live `POST /discover` call from Coolify against your target directories (e.g., Snupit, Brabys, Yellosa, Hotfrog ZA, Cylex ZA, or a custom `directoryUrl`) to verify your VPS IP is not blocked and listings parse cleanly.
 3. **Test 2–3 Real SA Business Websites via `POST /fetch` and `POST /extract-contacts`:**
    - Confirm clean Markdown and expected `mailto:`/`tel:` extraction.
 

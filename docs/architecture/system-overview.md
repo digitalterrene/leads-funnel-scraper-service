@@ -6,7 +6,7 @@
 
 ## 1. Role in the Platform
 
-The **AuthenticProfile Scraper Service** is a stateless, independently deployed Python FastAPI + Scrapling microservice hosted on **Coolify (Docker)**. It owns all outbound web fetching, HTML-to-Markdown cleaning, multi-page contact extraction, and South African directory parsing (`Yellosa`) so the main Next.js application on Vercel never bundles headless browsers or scrapes inside short-lived serverless functions.
+The **AuthenticProfile Scraper Service** is a stateless, independently deployed Python FastAPI + Scrapling microservice hosted on **Coolify (Docker)**. It owns all outbound web fetching, HTML-to-Markdown cleaning, multi-page contact extraction, and universal business/service-provider directory discovery (supporting any public directory such as Snupit, Brabys, Yellosa, Hotfrog ZA, Cylex ZA, or custom trade directories) so the main Next.js application on Vercel never bundles headless browsers or scrapes inside short-lived serverless functions.
 
 ---
 
@@ -21,7 +21,7 @@ flowchart LR
     FastAPI --> Jobs["Bounded Async Job Queue\n(app/jobs.py)"]
     FastAPI --> Fetcher["PageFetcher\n(app/fetcher.py)"]
     FastAPI --> Contacts["Multi-Page Contact Extractor\n(app/contacts.py)"]
-    FastAPI --> Discover["Yellosa Directory Parser\n(app/discover.py)"]
+    FastAPI --> Discover["Universal Directory Parser\n(app/discover.py)"]
 
     Contacts --> Fetcher
     Discover --> Fetcher
@@ -31,7 +31,7 @@ flowchart LR
     Fetcher --> Limiter["Per-Domain Rate Limiter\n(1 req/sec/host)"]
     Fetcher --> Scrapling["Scrapling Fetcher\n(Optional StealthyFetcher)"]
     Scrapling -->|"fallback on runtime error"| Httpx["httpx AsyncClient"]
-    Scrapling --> Web[("Public SA Business Websites\n& Yellosa Directory")]
+    Scrapling --> Web[("Public SA Business Websites\n& Business Directories")]
 ```
 
 ---
@@ -46,6 +46,6 @@ flowchart LR
 | **Robots Compliance** | `app/robots.py` | 30-minute cached `robots.txt` fetcher and `can_fetch()` gate. |
 | **Page Fetcher** | `app/fetcher.py` | Scrapling `Fetcher` + optional `StealthyFetcher`, `httpx` fallback, HTML-to-Markdown cleaner, link extractor, 10-min TTL page cache. |
 | **Contact Extractor** | `app/contacts.py` | Probes homepage + `/contact` / `/about` subpages; extracts `mailto:`, `tel:` (ZA E.164 via `phonenumbers`), JSON-LD, regex contacts, and social profiles with snippets. |
-| **Directory Discovery** | `app/discover.py` | Yellosa South Africa listing parser; fails loudly in logs when 0 listings are returned. |
+| **Directory Discovery** | `app/discover.py` | Universal 3-strategy directory parser (JSON-LD → Microdata → generic cards) for any public business/provider directory; fails loudly in logs when 0 listings are returned. |
 | **Background Jobs** | `app/jobs.py` | In-memory bounded async job manager (`max 200 jobs`, 30-min TTL) for `{ jobId }` polling. |
 | **HTTP Entrypoint** | `app/main.py` | FastAPI lifespan, logging, and route bindings. |

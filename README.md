@@ -49,7 +49,7 @@ All endpoints except `/health` require `Authorization: Bearer <SCRAPER_API_TOKEN
 | `GET /health` | Container & Coolify healthcheck (unauthenticated). |
 | `POST /fetch` | Fetches a public URL via Scrapling and returns cleaned Markdown + normalized links. |
 | `POST /extract-contacts` | Probes homepage + `/contact` / `/about` subpages for provenance-backed emails, ZA E.164 phones, and socials. |
-| `POST /discover` | Discovers South African business listings from Yellosa (`source: "yellosa"`). |
+| `POST /discover` | Universal directory discovery from any public business/provider `directoryUrl` (e.g. Snupit, Brabys, Yellosa, Hotfrog, Cylex, trade lists) or automatic multi-directory ZA search. |
 | `GET /jobs/{jobId}` | Polls async jobs submitted with `"asyncJob": true`. |
 
 ---
