@@ -1,0 +1,31 @@
+services:
+  scraper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        INSTALL_BROWSER: ${INSTALL_BROWSER:-false}
+    container_name: authenticprofile-scraper
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      - SCRAPER_API_TOKEN=${SCRAPER_API_TOKEN}
+      - RESPECT_ROBOTS_TXT=${RESPECT_ROBOTS_TXT:-true}
+      - ENABLE_JS_RENDER=${ENABLE_JS_RENDER:-false}
+      - DEFAULT_TIMEOUT_MS=${DEFAULT_TIMEOUT_MS:-15000}
+      - PER_DOMAIN_MIN_INTERVAL_SEC=${PER_DOMAIN_MIN_INTERVAL_SEC:-1.0}
+      - CACHE_TTL_SECONDS=${CACHE_TTL_SECONDS:-600}
+      - MAX_CONCURRENT_FETCHES=${MAX_CONCURRENT_FETCHES:-8}
+      - USER_AGENT=${USER_AGENT:-AuthenticProfileLeadBot/1.0 (+https://authenticprofile.com)}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 1G

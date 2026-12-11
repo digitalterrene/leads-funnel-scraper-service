@@ -1,0 +1,19 @@
+# Core web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+
+# Scraping & HTML-to-Markdown
+scrapling>=0.2.99
+httpx==0.28.1
+beautifulsoup4==4.12.3
+lxml==5.3.0
+markdownify==0.14.1
+
+# South Africa phone normalization
+phonenumbers==8.13.52
+
+# Testing
+pytest==8.3.4
+pytest-asyncio==0.25.2
